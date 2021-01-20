@@ -16,12 +16,14 @@
 
 #### POn
 
-Valid range is 0.0 to 1.0. This parameter controls the setpoint weighting of Proportional on Error (PonE) to Proportional on Measurement (PonM).
+`POn` is the Proportional on Error weighting value (0.0-1.0). This controls the mix of Proportional on Error (PonE) and  Proportional on Measurement (PonM) that's used in the compute algorithm. Note that POn controls the PonE amount, where the remainder (1-PonE) is the PonM amount. Also, the default POn is 0 (100% PonM, 0% PonE).
 
-- **POn = 1:**       100% Proportional on Error, 0% Proportional on Measurement
-- **POn = 0.67:**   67% Proportional on Error, 33% Proportional on Measurement 
-- **POn = 0.33:**   33% Proportional on Error, 67% Proportional on Measurement 
-- **POn = 0:**	     0% Proportional on Error, 100% Proportional on Measurement 
+![POn](https://user-images.githubusercontent.com/63488701/104958919-fe3c4680-599e-11eb-851e-73f26291d3e5.gif)
 
-
+| Plot | POn  | PonE | PonM  (1-PonE) |
+| ---- | ---- | ---- | -------------- |
+| 1    | 1    | 1    | 0              |
+| 2    | 0.67 | 0.67 | 0.33           |
+| 3    | 0.33 | 0.33 | 0.67           |
+| 4    | 0    | 0    | 1              |
 
