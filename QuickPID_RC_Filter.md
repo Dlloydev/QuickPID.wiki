@@ -18,12 +18,11 @@
 
 `POn` is the Proportional on Error weighting value (0.0-1.0). This controls the mix of Proportional on Error (PonE) and  Proportional on Measurement (PonM) that's used in the compute algorithm. Note that POn controls the PonE amount, where the remainder (1-PonE) is the PonM amount. Also, the default POn is 0 (100% PonM, 0% PonE).
 
-![POn](https://user-images.githubusercontent.com/63488701/104958919-fe3c4680-599e-11eb-851e-73f26291d3e5.gif)
-
 | Plot | POn  | PonE | PonM  (1-PonE) |
-| ---- | ---- | ---- | -------------- |
+| :--- | :--- | :--- | :------------- |
 | 1    | 1    | 1    | 0              |
 | 2    | 0.67 | 0.67 | 0.33           |
 | 3    | 0.33 | 0.33 | 0.67           |
 | 4    | 0    | 0    | 1              |
 
+![POn](https://user-images.githubusercontent.com/63488701/104958919-fe3c4680-599e-11eb-851e-73f26291d3e5.gif)
