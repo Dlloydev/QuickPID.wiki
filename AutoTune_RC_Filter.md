@@ -14,13 +14,13 @@ Use any resistor from 10K to 100K.
 
 Turn on serial print output when using Serial Monitor to view AutoTune status and results. Turn off AutoTune print output when using Serial Plotter to prevent the plot labels from being overwritten.
 
-##### Serial Printer
+### Serial Printer
 
 ![image](https://user-images.githubusercontent.com/63488701/106348235-b5d03300-6292-11eb-84e3-1daa5544f75a.png)
 
 Note that the measured and calculated `Tu` value (0.41) is a pretty good estimation of the [RC time constant](http://www.referencedesigner.com/rfcal/cal_05.php) (0.47 sec).
 
-##### Serial Plotter
+### Serial Plotter
 
 In this plot, POn was set to 0.5 and it shows 2 step response tests.
 
