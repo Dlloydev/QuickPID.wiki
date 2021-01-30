@@ -22,7 +22,7 @@ Note that the measured and calculated `Tu` value (0.41) is a pretty good estimat
 
 ### Serial Plotter
 
-In this plot, POn was set to 0.5 and it shows 2 step response tests.
+In this plot, POn was set to 0.5 and it shows 2 step response tests. Note that just after opening the plotter window, it will remain empty for about 12 seconds while the AutoTune function runs.  
 
 ![image](https://user-images.githubusercontent.com/63488701/106348339-8ec63100-6293-11eb-83fb-beb9368d0496.png)
 
