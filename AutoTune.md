@@ -30,11 +30,11 @@ At this point, you're probably wondering how anything accurate can be discerned 
 
 3. ##### Relay Control Settings
 
-   Both `outputStep` and `hysteresis` are set to ±1 count which is the minimal settings possible. Note that this creates a control effort that's actually 4x greater than the hysteresis level because the `outputStep` is controlled by 8-bit PWM while the Input is measured using 10-bit ADC. Note that the hysteresis level is already scaled to 10-bit. Also note that from the last reference paper, it was found that the controller was improved by the decreasing the amplitude of the relay (output step-step) from 25% to 15% of the control range. Here, AutoTune uses only ±1 step = 2/255 = 0.8% of the control range. 
+   Both `outputStep` and `hysteresis` are set to ±1 count which is the minimal settings possible. Note that this creates a control effort that's actually 4x greater than the hysteresis level because the `outputStep` is controlled by 8-bit PWM while the Input is measured using 10-bit ADC. Note that the hysteresis level is already scaled to 10-bit. Also note that from the last reference paper, it was found that the controller was improved by decreasing the amplitude of the relay (output step-step) from 25% to 15% of the control range. Here, AutoTune uses only ±1 step = 2/255 = 0.8% of the control range. 
    
 4. ##### Setpoint
 
-   The `Setpoint` level (341) is set to exactly 1/3 of the ADC maximum limit. This value (and 2/3) are unique to both 8-bit and 10-bit values as the 8-bit PWM can control to exact integer values when read by the ADC. That is, 1/3 output (85 PWM) will result in exactly 1/3 Input (341 ADC) without error. This eliminates the need to adjust for the output bias and results in the most symmetric oscillations as possible around the setpoint.
+   The `Setpoint` level (341) is set to exactly 1/3 of the ADC maximum limit. This value (and 2/3) are unique to both 8-bit and 10-bit values as the 8-bit PWM can control to exact integer values when read by the ADC. That is, 1/3 output (85 PWM) will result in exactly 1/3 Input (341 ADC) without error. This eliminates the need to adjust for the output bias and results in the most symmetric oscillations possible around the setpoint.
 
 5. ##### Hysteresis and Noise
 
@@ -42,7 +42,7 @@ At this point, you're probably wondering how anything accurate can be discerned 
 
 6. ##### Stabilizing the Input
 
-   An AutoTune test begins by first stabilizing the Input to 1/3 (341). First, coarse control brings the input quickly to 1/3 by setting the output to 2/3 or 0. When the input just crosses the setpoint, then fine adjust begins by only changing the output by the `outputStep + 1`  or `outputStep - 1`. Now as the input just crosses the setpoint, the relay oscillation test begins.
+   An AutoTune test begins by first stabilizing the Input to 1/3 (341). First, coarse control brings the input quickly to 1/3 by setting the output to 2/3 or 0. When the input just crosses the setpoint, then fine adjust begins by only changing the output by `outputStep + 1`  or `outputStep - 1`. Now, as the input just crosses the setpoint, the relay oscillation test begins.
 
 7. ##### Peak Identification
 
@@ -50,7 +50,7 @@ At this point, you're probably wondering how anything accurate can be discerned 
 
 8. ##### Ultimate Period
 
-   To accurately determine the ultimate period `Tu`, microsecond timing is used. The period is measured with microseconds resolution. As the input just passes 342 during the first stepUp command, the microsecond time reading is stored in the `stepPrevTime` variable. At this point, a stepDown command is run. For any further stepUp commands, the `stepTime` variable is updated. At the 2nd cycle (3rd stepUp), the ultimate period `Tu` is calculated using:
+   To accurately determine the ultimate period `Tu`, microsecond timing is used. As the input just passes 342 during the first stepUp command, the microsecond time reading is stored in the `stepPrevTime` variable. At this point, a stepDown command is run. For any further stepUp commands, the `stepTime` variable is updated. At the 2nd cycle (3rd stepUp), the ultimate period `Tu` is calculated using:
 
    ```c++
    Tu = (float)(stepTime - stepPrevTime) / 2000000.0;
