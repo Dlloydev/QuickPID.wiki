@@ -2,7 +2,7 @@
 
 #### Relay Method
 
-After doing some research on PID autotune methods, I've decided to develop a quick and simple implementation of the Relay Method that is added as a function to the QuickPID library.
+After doing some research on PID auto-tune methods, I've decided to develop a quick and simple implementation of the Relay Method that is added as a function to the QuickPID library.
 
 #### References and Attributions
 
@@ -12,52 +12,104 @@ After doing some research on PID autotune methods, I've decided to develop a qui
 
 #### Theory
 
-Refer to "Automating the tuning process" in *Relay Method Automates PID Loop Tuning*.
+Refer to "Automating the tuning process" in *Relay Method Automates PID Loop Tuning"* and "*RELAY METHOD ON AUTO-TUNING AUTOMATION SOLUTIONS*".
+
+Measurement speed is quite fast as it's based on 2 measurement cycles (oscillations) only. Improved performance is obtained by using only ±1 count  step and hysteresis values. This creates a control effort that's as minimal as possible.
 
 #### Implementation
 
-To determine process gain or critical gain `Ku`, refer to  *b) Tuning with Relay Method* in the reference RELAY METHOD ON AUTO-TUNING AUTOMATION SOLUTIONS. 
+At this point, you're probably wondering how anything accurate can be discerned from applying only a ±1 count step change in output, then looking for only a 1 count change in ADC reading.  Especially, when looking at a scope trace, most all that can be seen is noise. Well, it's a combination of the following settings and details that make this possible:
 
-Critical gain equation:  `Ku = 4∆ / π √ a² - ε²`
+1. #####  While Loops with Timeout
 
-#### Setpoint (Trigger Line)
+   To ensure that complete attention is paid to the AutoTune process, a while loop with timeout is used in the functions to stabilize the reading at the setpoint and to minimally stepUp and stepDown the output. 
 
-This value will be configured to a setting of 341, which is exactly 1/3 of the full scale for 10-bit ADC (1023). This way, the relay test should produce a sinusoid that's centered on this line without any bias, creating symmetric oscillations.
+2. ##### Measurement of the Input
 
-#### Input Filter
+   If available, the `analogReadFast()` function is used to take the input readings quickly (26µs/reading). This is smoothed by a rolling average (16 value) software filter. A reasonable overall measurement period (response time) of about 4.4ms is created by adding a 250µs delay between each reading.
 
-To greatly reduce any noise, the readings will be smoothed using a 16 sample rolling average. The filter's time lag will be small as the sample time is about 26µs using `analogReadFast()`.
+3. ##### Relay Control Settings
 
-#### Setpoint Hysteresis `ε`
+   Both `outputStep` and `hysteresis` are set to ±1 count which is the minimal settings possible. Note that this creates a control effort that's actually 4x greater than the hysteresis level because the `outputStep` is controlled by 8-bit PWM while the Input is measured using 10-bit ADC. Note that the hysteresis level is already scaled to 10-bit. Also note that from the last reference paper, it was found that the controller was improved by the decreasing the amplitude of the relay (output step-step) from 25% to 15% of the control range. Here, AutoTune uses only ±1 step = 2/255 = 0.8% of the control range. 
+   
+4. ##### Setpoint
 
-The setpoint hysteresis `ε` will set to ±1 count = 2.
+   The `Setpoint` level (341) is set to exactly 1/3 of the ADC maximum limit. This value (and 2/3) are unique to both 8-bit and 10-bit values as the 8-bit PWM can control to exact integer values when read by the ADC. That is, 1/3 output (85 PWM) will result in exactly 1/3 Input (341 ADC) without error. This eliminates the need to adjust for the output bias and results in the most symmetric oscillations as possible around the setpoint.
 
-#### Output Step Size `∆`
+5. ##### Hysteresis and Noise
 
-In the last reference,  "*Influence of the amplitude of the Relay*", it was found that the controller's performance had improved by the decrease in the amplitude of the Relay (step size). For this autotune implementation, the default step size `∆` will be set to only ±2 counts = 4.
+   With `hysteresis` set to ±1 count, this results in comparison levels of 342 during step up and 340 during step down (0.2% of the input range). Measured noise on the ADC input is reduced by the rolling average filter. Note that most of the noise seen by an external device isn't seen by the ADC because it's mostly created by the MCU and is synchronous to its clock.
 
-#### Input Oscillation Period
+6. ##### Stabilizing the Input
 
-The period of the sinusoidal oscillations is called the ultimate or critical period `Tu` and is measured directly from the square wave control effort (output). The period is measured with microseconds resolution.
+   An AutoTune test begins by first stabilizing the Input to 1/3 (341). First, coarse control brings the input quickly to 1/3 by setting the output to 2/3 or 0. When the input just crosses the setpoint, then fine adjust begins by only changing the output by the `outputStep + 1`  or `outputStep - 1`. Now as the input just crosses the setpoint, the relay oscillation test begins.
 
-#### Peak Identification
+7. ##### Peak Identification
 
-Peak identification will be made easier due to the benefits of the input filter and hysteresis to preventing wild swings. The measured peak-peak `a` will be used to determine the input amplitude as the system should be stable at this point.
+   For peak identification of the `peakHigh` and `peakLow` values, the input is monitored continuously during the stepUp and stepDown functions. Since the peak values are based on a 16 sample average, floats are used to preserve accuracy. The  `peakLow` value isn't updated until the first `peakHigh` has been set. The peaks are the min/max values over 2-cycles or oscillations.
 
-#### Critical Gain `Ku`
+8. ##### Ultimate Period
 
-Writing the equation in Arduino gives:
+   To accurately determine the ultimate period `Tu`, microsecond timing is used. The period is measured with microseconds resolution. As the input just passes 342 during the first stepUp command, the microsecond time reading is stored in the `stepPrevTime` variable. At this point, a stepDown command is run. For any further stepUp commands, the `stepTime` variable is updated. At the 2nd cycle (3rd stepUp), the ultimate period `Tu` is calculated using:
+
+   ```c++
+   Tu = (float)(stepTime - stepPrevTime) / 2000000.0;
+   ```
+
+9. ##### Ultimate Gain
+
+   To accurately determine the ultimate gain `Ku`, the values for `peakHigh ` and `peakLow` that were determined in the 2-cycle relay test are used. Also, the hysteresis is accounted for in the following ultimate gain calculation:
+
+   ```c++
+   Ku = (float)(4 * outputStep * 2) / (float)(3.14159 * sqrt (sq (peakHigh - peakLow) - sq (hysteresis)));
+   ```
+
+
+#### Tuning Rules
+
+For the various tuning rules available, most resources only specify the formulas for `Kp`, `Ti` and `Td`. The following tuning rule table is a summary and shows the calculations used to derive `Ki` and `Kd` which are required for the AutoTune function.
+
+| #    | Control Type              | Kp       | Ti       | Td        | Ki = Kp / Ti  | Kd = Td Kp  |
+| ---- | ------------------------- | -------- | -------- | --------- | ------------- | ----------- |
+| 0    | ZIEGLER_NICHOLS_PI        | 0.454 Ku | Tu / 1.2 | 0         | 0.545 Ku / Tu | 0           |
+| 1    | ZIEGLER_NICHOLS_PID       | 0.588 Ku | Tu / 2   | Tu / 8    | 1.176 Ku / Tu | 0.075 Ku Tu |
+| 2    | TYREUS_LUYBEN_PI          | 0.313 Ku | 2.2 Tu   | 0         | 0.142 Ku / Tu | 0           |
+| 3    | TYREUS_LUYBEN_PID         | 0.454 Ku | 2.2 Tu   | Tu / 6.3  | 0.206 Ku / Tu | 0.072 Ku Tu |
+| 4    | CIANCONE_MARLIN_PI        | 0.303 Ku | Tu / 4   | 0         | 1.212 Ku / Tu | 0           |
+| 5    | CIANCONE_MARLIN_PID       | 0.303 Ku | Tu / 4.4 | Tu / 8.1  | 1.333 Ku / Tu | 0.037 Ku Tu |
+| 6    | AMIGOF_PI (future update) | 0        | 0        | 0         | 0             | 0           |
+| 7    | PESSEN_INTEGRAL_PID       | 0.700 Ku | Tu / 2.5 | Tu / 6.67 | 1.750 Ku / Tu | 0.105 Ku Tu |
+| 8    | SOME_OVERSHOOT_PID        | 0.333 Ku | Tu / 2   | Tu / 3    | 0.667 Ku / Tu | 0.111 Ku Tu |
+| 9    | NO_OVERSHOOT_PID          | 0.200 Ku | Tu / 2   | Tu / 3    | 0.400 Ku / Tu | 0.067 Ku Tu |
+
+#### Tuning Table
+
+The tuning table (2D array) used in AutoTune stores the required values multiplied by 1000 so they can be expressed as an integer.
 
 ```c++
-  Ku = (float)(4 * outputStep * 2) / 
-       (float)(3.14159 * sqrt (sq (peakHigh - peakLow) - sq (hysteresis * 2)));
+  const int Rule[10][3] =
+  { //ckp,  cki, ckd x 1000
+    { 450,  540,   0 },  // ZIEGLER_NICHOLS_PI
+    { 600, 1176,  75 },  // ZIEGLER_NICHOLS_PID
+    { 313,  142,   0 },  // TYREUS_LUYBEN_PI
+    { 454,  206,  72 },  // TYREUS_LUYBEN_PID
+    { 303, 1212,   0 },  // CIANCONE_MARLIN_PI
+    { 303, 1333,  37 },  // CIANCONE_MARLIN_PID
+    {   0,    0,   0 },  // AMIGOF_PI (reserved)
+    { 700, 1750, 105 },  // PESSEN_INTEGRAL_PID
+    { 333,  667, 111 },  // SOME_OVERSHOOT_PID
+    { 200,  400,  67 },  // NO_OVERSHOOT_PID
+  };
+  const byte ckp = 0, cki = 1, ckd = 2; // c = column
 ```
 
-#### Ziegler–Nichols tuning method
+#### Tuning Parameters
 
-| Controller | Kp          | Ki               | Kd                |
-| ---------- | ----------- | ---------------- | ----------------- |
-| PI         | `0.45 * Ku` | `0.54 * Ku / Tu` | `0`               |
-| PID        | `0.6 * Ku`  | `1.2 * Ku / Tu`  | `0.075 * Ku * Tu` |
+Once `Ku` and `Tu` are determined by AutoTune, the `kp`, `ki` and `kd` parameters are calculated as follows:
 
+```c++
+  kp = Rule[tuningRule][ckp] / 1000.0 * Ku;
+  ki = Rule[tuningRule][cki] / 1000.0 * Ku / Tu;
+  kd = Rule[tuningRule][ckd] / 1000.0 * Ku * Tu;
+```
 

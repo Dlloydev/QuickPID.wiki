@@ -1,10 +1,16 @@
 ## AutoTune RC Filter
 
-The `AutoTune` command will take about 8 seconds to complete.
+The `AutoTune` command will take not much more than the time it takes to run a 2-cycle relay test, which is not much more than 2 times the ultimate period or [RC time constant](http://www.referencedesigner.com/rfcal/cal_05.php) .
 
-### Circuit
+This circuit has been tested using:
 
-Use any resistor from 10K to 100K.
+1.  `R = 1K and C = 94µF where t = 94ms`
+2. `R = 10K and C = 94µF where t = 0.94s`
+3. `R = 200K and C = 94µF where t = 18.8s`
+
+To ensure that the PID sample time is about 10x faster than lowest RC time constant under test, the `SetSampleTumeUs(5000)` command was run to set the PID for 5ms updates. Since the AutoTune will determine the ultimate period `Tu`, it's possible to automatically set the sample time µs based on this by using `Tu * 1000000`.
+
+### Circuit Example
 
 ![img](https://user-images.githubusercontent.com/63488701/106304299-30646880-6229-11eb-8ea8-df1c41bd2326.png)
 
@@ -14,25 +20,21 @@ Use any resistor from 10K to 100K.
 
 Turn on serial print output when using Serial Monitor to view AutoTune status and results. Turn off AutoTune print output when using Serial Plotter to prevent the plot labels from being overwritten.
 
-### Serial Printer
+`int tuningRule = 2;`
 
-![image](https://user-images.githubusercontent.com/63488701/106348235-b5d03300-6292-11eb-84e3-1daa5544f75a.png)
+There are 8 possible tuning rules available. See the description at the top of the sketch.
 
-Note that the measured and calculated `Tu` value (0.41) is a pretty good estimation of the [RC time constant](http://www.referencedesigner.com/rfcal/cal_05.php) (0.47 sec).
+`float POn = 1.0;`
+
+This controls the mix of proportional on error to proportional on measurement used in calculations (0.0-1.0) The default 1.0 represents 100% P on E, 0% P on M.
 
 ### Serial Plotter
 
-In this plot, POn was set to 0.5 and it shows 2 step response tests. Note that just after opening the plotter window, it will remain empty for about 12 seconds while the AutoTune function runs.  
+In this plot, the RC filter was `R = 1K and C = 94µF where t = 94ms` and `sampleTimeUs` set to 10000 (10ms).  
 
-![image](https://user-images.githubusercontent.com/63488701/106348339-8ec63100-6293-11eb-83fb-beb9368d0496.png)
+### ![image](https://user-images.githubusercontent.com/63488701/107688876-235a6700-6c76-11eb-8960-389cdb21b233.png)
 
-### POn
+### Serial Printer
 
-| POn  | Response                                                     |
-| ---- | ------------------------------------------------------------ |
-| 1.0  | 100% Proportional on Error. The AutoTune normally creates about 25% overshoot with ¼ wave decay response . |
-| 0.5  | 50% Proportional on Error, 50% Proportional on Measurement. The AutoTune normally creates some overshoot. |
-| 0.0  | 100% Proportional on Measurement. The AutoTune will normally not create any overshoot. |
-
-![POn](https://user-images.githubusercontent.com/63488701/104958919-fe3c4680-599e-11eb-851e-73f26291d3e5.gif)
+![image](https://user-images.githubusercontent.com/63488701/107686554-61a25700-6c73-11eb-90ca-8d32818fd0ac.png)
 
