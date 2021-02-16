@@ -58,12 +58,13 @@ At this point, you're probably wondering how anything accurate can be discerned 
 
 9. ##### Ultimate Gain
 
-   To accurately determine the ultimate gain `Ku`, four different microsecond timing values are recorded. `t0` is the start time, `t1` is to determine dead time, `t2` is the first peak high value and `t3` is the second peak high value which is the end of one oscillation. Also, the hysteresis is accounted for in the following ultimate gain calculation:
+   To accurately determine the ultimate gain `Ku`, four different microsecond timing values are recorded. `t0` is the start time, `t1` is to determine dead time `td`, `t2` is at or near the first peak high value and `t3` is at or near the second peak high value which is the end of one oscillation. Also, the hysteresis (at 342 and 340) is accounted for in the following ultimate gain calculation:
 
    ```c++
    Ku = (float)(4 * outputStep * 2) / (float)(3.14159 * sqrt (sq (peakHigh - peakLow) - sq (hysteresis)));
    ```
 
+![image](https://user-images.githubusercontent.com/63488701/108112001-8166c000-7063-11eb-99a6-d5f9ea17b2c8.png)
 
 #### Tuning Rules
 
