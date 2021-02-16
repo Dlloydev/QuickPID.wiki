@@ -1,14 +1,12 @@
 ## AutoTune RC Filter
 
-The `AutoTune` command will take not much more than the time it takes to run a 2-cycle relay test, which is not much more than 2 times the ultimate period or [RC time constant](http://www.referencedesigner.com/rfcal/cal_05.php) .
+The `AutoTune` command will take not much more than the time it takes to run a 1-cycle relay test, which is not much more than the ultimate period or [RC time constant](http://www.referencedesigner.com/rfcal/cal_05.php) .
 
 This circuit has been tested using:
 
 1.  `R = 1K and C = 94µF where t = 94ms`
 2. `R = 10K and C = 94µF where t = 0.94s`
 3. `R = 200K and C = 94µF where t = 18.8s`
-
-To ensure that the PID sample time is about 10x faster than lowest RC time constant under test, the `SetSampleTumeUs(5000)` command was run to set the PID for 5ms updates. Since the AutoTune will determine the ultimate period `Tu`, it's possible to automatically set the sample time µs based on this by using `Tu * 1000000`.
 
 ### Circuit Example
 
@@ -22,7 +20,7 @@ Turn on serial print output when using Serial Monitor to view AutoTune status an
 
 `int tuningRule = 2;`
 
-There are 8 possible tuning rules available. See the description at the top of the sketch.
+There are 9 possible tuning rules available. See the description at the top of the sketch.
 
 `float POn = 1.0;`
 
@@ -30,11 +28,11 @@ This controls the mix of proportional on error to proportional on measurement us
 
 ### Serial Plotter
 
-In this plot, the RC filter was `R = 1K and C = 94µF where t = 94ms` and `sampleTimeUs` set to 10000 (10ms).  
+In this plot, the RC filter was `R = 1K and C = 94µF where t = 94ms.  
 
 ### ![image](https://user-images.githubusercontent.com/63488701/107688876-235a6700-6c76-11eb-8960-389cdb21b233.png)
 
 ### Serial Printer
 
-![image](https://user-images.githubusercontent.com/63488701/107686554-61a25700-6c73-11eb-90ca-8d32818fd0ac.png)
+![image](https://user-images.githubusercontent.com/63488701/108006079-74e15980-6fc8-11eb-908b-01a536a064cd.png)
 

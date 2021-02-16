@@ -69,18 +69,18 @@ At this point, you're probably wondering how anything accurate can be discerned 
 
 For the various tuning rules available, most resources only specify the formulas for `Kp`, `Ti` and `Td`. The following tuning rule table is a summary and shows the calculations used to derive `Ki` and `Kd` which are required for the AutoTune function.
 
-| #    | Control Type              | Kp       | Ti       | Td        | Ki = Kp / Ti  | Kd = Td Kp  |
-| ---- | ------------------------- | -------- | -------- | --------- | ------------- | ----------- |
-| 0    | ZIEGLER_NICHOLS_PI        | 0.454 Ku | Tu / 1.2 | 0         | 0.545 Ku / Tu | 0           |
-| 1    | ZIEGLER_NICHOLS_PID       | 0.588 Ku | Tu / 2   | Tu / 8    | 1.176 Ku / Tu | 0.075 Ku Tu |
-| 2    | TYREUS_LUYBEN_PI          | 0.313 Ku | 2.2 Tu   | 0         | 0.142 Ku / Tu | 0           |
-| 3    | TYREUS_LUYBEN_PID         | 0.454 Ku | 2.2 Tu   | Tu / 6.3  | 0.206 Ku / Tu | 0.072 Ku Tu |
-| 4    | CIANCONE_MARLIN_PI        | 0.303 Ku | Tu / 4   | 0         | 1.212 Ku / Tu | 0           |
-| 5    | CIANCONE_MARLIN_PID       | 0.303 Ku | Tu / 4.4 | Tu / 8.1  | 1.333 Ku / Tu | 0.037 Ku Tu |
-| 6    | AMIGOF_PI (future update) | 0        | 0        | 0         | 0             | 0           |
-| 7    | PESSEN_INTEGRAL_PID       | 0.700 Ku | Tu / 2.5 | Tu / 6.67 | 1.750 Ku / Tu | 0.105 Ku Tu |
-| 8    | SOME_OVERSHOOT_PID        | 0.333 Ku | Tu / 2   | Tu / 3    | 0.667 Ku / Tu | 0.111 Ku Tu |
-| 9    | NO_OVERSHOOT_PID          | 0.200 Ku | Tu / 2   | Tu / 3    | 0.400 Ku / Tu | 0.067 Ku Tu |
+| #    | Control Type        | Kp                          | Ti                                     | Td                        | Ki = Kp / Ti  | Kd = Td Kp  |
+| ---- | ------------------- | --------------------------- | -------------------------------------- | ------------------------- | ------------- | ----------- |
+| 0    | ZIEGLER_NICHOLS_PI  | 0.454 Ku                    | Tu / 1.2                               | 0                         | 0.545 Ku / Tu | 0           |
+| 1    | ZIEGLER_NICHOLS_PID | 0.588 Ku                    | Tu / 2                                 | Tu / 8                    | 1.176 Ku / Tu | 0.075 Ku Tu |
+| 2    | TYREUS_LUYBEN_PI    | 0.313 Ku                    | 2.2 Tu                                 | 0                         | 0.142 Ku / Tu | 0           |
+| 3    | TYREUS_LUYBEN_PID   | 0.454 Ku                    | 2.2 Tu                                 | Tu / 6.3                  | 0.206 Ku / Tu | 0.072 Ku Tu |
+| 4    | CIANCONE_MARLIN_PI  | 0.303 Ku                    | Tu / 4                                 | 0                         | 1.212 Ku / Tu | 0           |
+| 5    | CIANCONE_MARLIN_PID | 0.303 Ku                    | Tu / 4.4                               | Tu / 8.1                  | 1.333 Ku / Tu | 0.037 Ku Tu |
+| 6    | AMIGO_PID           | (0.2 + 0.45 (Tu / td)) / Ku | ((0.4 td + 0.8 Tu) / (td + 0.1 Tu)) td | 0.5 td Tu / (0.3 td + Tu) | Kp / Ti       | Td Kp       |
+| 7    | PESSEN_INTEGRAL_PID | 0.700 Ku                    | Tu / 2.5                               | Tu / 6.67                 | 1.750 Ku / Tu | 0.105 Ku Tu |
+| 8    | SOME_OVERSHOOT_PID  | 0.333 Ku                    | Tu / 2                                 | Tu / 3                    | 0.667 Ku / Tu | 0.111 Ku Tu |
+| 9    | NO_OVERSHOOT_PID    | 0.200 Ku                    | Tu / 2                                 | Tu / 3                    | 0.400 Ku / Tu | 0.067 Ku Tu |
 
 #### Tuning Table
 
@@ -95,7 +95,7 @@ The tuning table (2D array) used in AutoTune stores the required values multipli
     { 454,  206,  72 },  // TYREUS_LUYBEN_PID
     { 303, 1212,   0 },  // CIANCONE_MARLIN_PI
     { 303, 1333,  37 },  // CIANCONE_MARLIN_PID
-    {   0,    0,   0 },  // AMIGOF_PI (reserved)
+    {   0,    0,   0 },  // AMIGO_PID
     { 700, 1750, 105 },  // PESSEN_INTEGRAL_PID
     { 333,  667, 111 },  // SOME_OVERSHOOT_PID
     { 200,  400,  67 },  // NO_OVERSHOOT_PID
@@ -105,11 +105,23 @@ The tuning table (2D array) used in AutoTune stores the required values multipli
 
 #### Tuning Parameters
 
-Once `Ku` and `Tu` are determined by AutoTune, the `kp`, `ki` and `kd` parameters are calculated as follows:
+Once `Ku`, `Tu` and `td` are determined by AutoTune, the `kp`, `ki` and `kd` parameters are calculated as follows:
 
 ```c++
-  kp = Rule[tuningRule][ckp] / 1000.0 * Ku;
-  ki = Rule[tuningRule][cki] / 1000.0 * Ku / Tu;
-  kd = Rule[tuningRule][ckd] / 1000.0 * Ku * Tu;
+  if (tuningRule == 6) { //AMIGO_PID
+    (td < readPeriod) ? td = readPeriod : td = td;
+    kp = (0.2 + 0.45 * (Tu / td)) / Ku;
+    float Ti = (((0.4 * td) + (0.8 * Tu)) / (td + (0.1 * Tu)) * td);
+    float Td = (0.5 * td * Tu) / ((0.3 * td) + Tu);
+    ki = kp / Ti;
+    kd = Td * kp;
+  } else { //other rules
+    kp = Rule[tuningRule][ckp] / 1000.0 * Ku;
+    ki = Rule[tuningRule][cki] / 1000.0 * Ku / Tu;
+    kd = Rule[tuningRule][ckd] / 1000.0 * Ku * Tu;
+  }
 ```
 
+#### Controllability of the process
+
+AutoTune determines the deadtime which is used in the AMIGO_PID tuning rules a and also to determine [how difficult](https://blog.opticontrols.com/wp-content/uploads/2011/06/td-versus-tau.png) the process is to control. See the [AutoTune RC Filter](https://github.com/Dlloydev/QuickPID/wiki/AutoTune_RC_Filter) example.
