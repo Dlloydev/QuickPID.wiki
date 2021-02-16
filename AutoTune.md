@@ -26,7 +26,7 @@ At this point, you're probably wondering how anything accurate can be discerned 
 
 2. ##### Measurement of the Input
 
-   If available, the `analogReadFast()` function is used to take the input readings quickly (26µs/reading). This is smoothed by a rolling average (16 value) software filter. A reasonable overall measurement period (response time) of about 4.4ms is created by adding a 250µs delay between each reading.
+   If available, the `analogReadFast()` function is used to take the input readings quickly (26µs/reading). This is smoothed by a rolling average (16 value) software filter. A reasonable overall measurement period (response time) of about 26.7ms is created by adding a 1667µs delay between each reading.
 
 3. ##### Relay Control Settings
 
@@ -46,19 +46,19 @@ At this point, you're probably wondering how anything accurate can be discerned 
 
 7. ##### Peak Identification
 
-   For peak identification of the `peakHigh` and `peakLow` values, the input is monitored continuously during the stepUp and stepDown functions. Since the peak values are based on a 16 sample average, floats are used to preserve accuracy. The  `peakLow` value isn't updated until the first `peakHigh` has been set. The peaks are the min/max values over 2-cycles or oscillations.
+   For peak identification of the `peakHigh` and `peakLow` values, the input is monitored continuously during the stepUp and stepDown functions. Since the peak values are based on a 16 sample average, floats are used to preserve accuracy. The peaks are the min/max values over 1-cycle or oscillation.
 
 8. ##### Ultimate Period
 
-   To accurately determine the ultimate period `Tu`, microsecond timing is used. As the input just passes 342 during the first stepUp command, the microsecond time reading is stored in the `stepPrevTime` variable. At this point, a stepDown command is run. For any further stepUp commands, the `stepTime` variable is updated. At the 2nd cycle (3rd stepUp), the ultimate period `Tu` is calculated using:
+   To accurately determine the ultimate period `Tu`, microsecond timing is used. As the input just passes 342 during the first stepUp command, the microsecond time reading is stored in the `t2` variable. At this point, a stepDown command is run. For the second stepUp command, the `t3` variable is updated. Now the ultimate period `Tu` is calculated using:
 
    ```c++
-   Tu = (float)(stepTime - stepPrevTime) / 2000000.0;
+   Tu = (float)(t3 - t2) / 1000000.0;
    ```
 
 9. ##### Ultimate Gain
 
-   To accurately determine the ultimate gain `Ku`, the values for `peakHigh ` and `peakLow` that were determined in the 2-cycle relay test are used. Also, the hysteresis is accounted for in the following ultimate gain calculation:
+   To accurately determine the ultimate gain `Ku`, four different microsecond timing values are recorded. `t0` is the start time, `t1` is to determine dead time, `t2` is the first peak high value and `t3` is the second peak high value which is the end of one oscillation. Also, the hysteresis is accounted for in the following ultimate gain calculation:
 
    ```c++
    Ku = (float)(4 * outputStep * 2) / (float)(3.14159 * sqrt (sq (peakHigh - peakLow) - sq (hysteresis)));
