@@ -2,15 +2,13 @@
 
 The `AutoTune` command will take not much more than the time it takes to run a 1-cycle relay test, which is not much more than the ultimate period or [RC time constant](http://www.referencedesigner.com/rfcal/cal_05.php) .
 
-This circuit has been tested using:
+<div><img align="right" src="https://user-images.githubusercontent.com/63488701/108603431-d6614980-7375-11eb-9f64-603c91cca476.png" /></div>This circuit has been tested using:
 
-1.  `R = 1K and C = 94µF where t = 94ms`
-2. `R = 10K and C = 94µF where t = 0.94s`
-3. `R = 200K and C = 94µF where t = 18.8s`
+- R = 1K and C = 100µF where t = 0.1s
+- R = 10K and C = 100µF where t = 1s
+- R = 200K and C = 100µF where t = 20s
 
-### Circuit Example
 
-![img](https://user-images.githubusercontent.com/63488701/106304299-30646880-6229-11eb-8ea8-df1c41bd2326.png)
 
 ### Settings
 
@@ -28,7 +26,7 @@ This controls the mix of proportional on error to proportional on measurement us
 
 ### Serial Plotter
 
-In this plot, the RC filter was `R = 1K and C = 94µF where t = 94ms.  
+In this plot, the RC filter was `R = 1K and C = 100µF where t = 0.1s.  
 
 ### ![image](https://user-images.githubusercontent.com/63488701/107688876-235a6700-6c76-11eb-8960-389cdb21b233.png)
 
