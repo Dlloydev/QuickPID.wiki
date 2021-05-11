@@ -24,6 +24,24 @@ There are 9 possible tuning rules available. See the description at the top of t
 
 This controls the mix of proportional on error to proportional on measurement used in calculations (0.0-1.0) The default 1.0 represents 100% P on E, 0% P on M.
 
+### Simulating a Reverse Acting Controller
+
+To simulate a reverse acting controller, first the controller is initialized like this:
+
+```c++
+QuickPID myQuickPID(&Input, &Output, &Setpoint, Kp, Ki, Kd, POn, QuickPID::REVERSE);
+```
+
+Then, the Input value is base on a flipped reading, like this:
+
+```c++
+  if (myQuickPID.GetDirection() == QuickPID::REVERSE) {
+    Input = (1023 - myQuickPID.analogReadFast(inputPin)); // simulate reverse acting controller (cooling)
+  } else {
+    Input = (myQuickPID.analogReadFast(inputPin));
+  }
+```
+
 ### Serial Plotter
 
 In this plot, the RC filter was `R = 1K and C = 100µF where t = 0.1s.  
