@@ -35,20 +35,20 @@ QuickPID myQuickPID(&Input, &Output, &Setpoint, Kp, Ki, Kd, POn, QuickPID::REVER
 Then, the Input value is base on a flipped reading, like this:
 
 ```c++
-  if (myQuickPID.GetDirection() == QuickPID::REVERSE) {
-    Input = (1023 - myQuickPID.analogReadFast(inputPin)); // simulate reverse acting controller (cooling)
-  } else {
-    Input = (myQuickPID.analogReadFast(inputPin));
-  }
+Input = (InputMax - myQuickPID.analogReadFast(inputPin)); // simulate reverse acting controller 
 ```
 
-### Serial Plotter
+See the examples `AutoTune_Filter_DIRECT.ino` and `AutoTune_Filter_REVERSE.ino` for more details.
 
-In this plot, the RC filter was `R = 1K and C = 100µF where t = 0.1s.  
+### Serial Plots
 
-### ![image](https://user-images.githubusercontent.com/63488701/107688876-235a6700-6c76-11eb-8960-389cdb21b233.png)
+For these plots, the `ZIEGLER_NICHOLS_PID` tuning rule was used which has some overshoot. Also, POn = 1.0 was used which is 100% proportional on error. If necessary, the overshoot can easily be reduced by using a lower POn setting, for example, 0.2, which will be 20% proportional on error, 80% proportional on measurement. Also, there are other tuning rules available or new tuning parameters can be entered manually.
+
+| `AutoTune_Filter_DIRECT.ino`                                 | `AutoTune_Filter_REVERSE.ino`                                |
+| ------------------------------------------------------------ | ------------------------------------------------------------ |
+| ![AutoTune_Filter_DIRECT](https://user-images.githubusercontent.com/63488701/118377319-912a6d80-b59a-11eb-88b1-0db2b38c1246.gif) | ![AutoTune_Filter_REVERSE](https://user-images.githubusercontent.com/63488701/118377326-9f788980-b59a-11eb-8198-3c55bdb65d1f.gif) |
 
 ### Serial Printer
 
-![image](https://user-images.githubusercontent.com/63488701/108006079-74e15980-6fc8-11eb-908b-01a536a064cd.png)
+![image](https://user-images.githubusercontent.com/63488701/118385261-9a87fa00-b5db-11eb-86d8-5eb52d45c1ab.png)
 

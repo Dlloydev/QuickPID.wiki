@@ -26,7 +26,7 @@ At this point, you're probably wondering how anything accurate can be discerned 
 
 2. ##### Measurement of the Input
 
-   If available, the `analogReadFast()` function is used to take the input readings quickly (26µs/reading). This is smoothed by a rolling average (16 value) software filter. A reasonable overall measurement period (response time) of about 26.7ms is created by adding a 1667µs delay between each reading.
+   If available, the `analogReadFast()` function is used to take the input readings quickly (26µs/reading). This is smoothed by a rolling average (16 value) software filter.
 
 3. ##### Relay Control Settings
 
