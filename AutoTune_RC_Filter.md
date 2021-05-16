@@ -42,11 +42,15 @@ See the examples `AutoTune_Filter_DIRECT.ino` and `AutoTune_Filter_REVERSE.ino` 
 
 ### Serial Plots
 
-For these plots, the `ZIEGLER_NICHOLS_PID` tuning rule was used which has some overshoot. Also, POn = 1.0 was used which is 100% proportional on error. If necessary, the overshoot can easily be reduced by using a lower POn setting, for example, 0.2, which will be 20% proportional on error, 80% proportional on measurement. Also, there are other tuning rules available or new tuning parameters can be entered manually.
+For these plots, the `ZIEGLER_NICHOLS_PID` tuning rule was used which has some overshoot. Also, POn = 1.0 was used which is 100% proportional on error. If necessary, the overshoot can easily be reduced by using a lower POn setting, for example, 0.5, which will be 50% proportional on error, 50% proportional on measurement. Also, there are other tuning rules available or new tuning parameters can be entered manually.
 
-| `AutoTune_Filter_DIRECT.ino`                                 | `AutoTune_Filter_REVERSE.ino`                                |
-| ------------------------------------------------------------ | ------------------------------------------------------------ |
-| ![AutoTune_Filter_DIRECT](https://user-images.githubusercontent.com/63488701/118377319-912a6d80-b59a-11eb-88b1-0db2b38c1246.gif) | ![AutoTune_Filter_REVERSE](https://user-images.githubusercontent.com/63488701/118377326-9f788980-b59a-11eb-8198-3c55bdb65d1f.gif) |
+**`tuningRule = 1 (ZIEGLER_NICHOLS_PID)`**
+
+| AutoTune_Filter_DIRECT.ino    POn = 1.0                      | AutoTune_Filter_DIRECT.ino    POn = 0.5                      |
+| :----------------------------------------------------------- | :----------------------------------------------------------- |
+| ![AutoTune_Filter_DIRECT](https://user-images.githubusercontent.com/63488701/118377319-912a6d80-b59a-11eb-88b1-0db2b38c1246.gif) | ![Animation2](https://user-images.githubusercontent.com/63488701/118400578-35aabf00-b630-11eb-98b1-238e4980bacf.gif) |
+| **AutoTune_Filter_REVERSE.ino    POn = 1.0**                 | **AutoTune_Filter_REVERSE.ino    POn = 0.5**                 |
+| ![AutoTune_Filter_REVERSE](https://user-images.githubusercontent.com/63488701/118377326-9f788980-b59a-11eb-8198-3c55bdb65d1f.gif) | ![Animation2](https://user-images.githubusercontent.com/63488701/118400947-bc13d080-b631-11eb-9739-a3c8f41ced3e.gif) |
 
 ### Serial Printer
 
