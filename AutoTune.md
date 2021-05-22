@@ -14,11 +14,11 @@ After doing some research on PID auto-tune methods, I've decided to develop a qu
 
 Refer to "Automating the tuning process" in *Relay Method Automates PID Loop Tuning"* and "*RELAY METHOD ON AUTO-TUNING AUTOMATION SOLUTIONS*".
 
-Measurement speed is quite fast as it's based on one oscillation only. Improved performance is obtained by using only ±1 count  step and hysteresis values. This creates a control effort that's as minimal as possible.
+Measurement speed is quite fast as it's based on one oscillation only. Improved performance is obtained by using a low ±5 count  step and 1 count hysteresis values. This creates a control effort that's as minimal as possible.
 
 #### Implementation
 
-At this point, you're probably wondering how anything accurate can be discerned from applying only a ±1 count step change in output, then looking for only a 1 count change in ADC reading.  Especially, when looking at a scope trace, most all that can be seen is noise. Well, it's a combination of the following settings and details that make this possible:
+At this point, you're probably wondering how anything accurate can be discerned from such low settings.  Especially, when looking at a scope trace, most all that can be seen is noise. Well, it's a combination of the following settings and details that make this possible:
 
 1. #####  While Loops with Timeout
 
@@ -30,7 +30,7 @@ At this point, you're probably wondering how anything accurate can be discerned 
 
 3. ##### Relay Control Settings
 
-   Both `outputStep` and `hysteresis` are set to ±1 count which is the minimal settings possible. Note that this creates a control effort that's actually 4x greater than the hysteresis level because the `outputStep` is controlled by 8-bit PWM while the Input is measured using 10-bit ADC. Note that the hysteresis level is already scaled to 10-bit. Also note that from the last reference paper, it was found that the controller was improved by decreasing the amplitude of the relay (output step-step) from 25% to 15% of the control range. Here, AutoTune uses only ±1 step = 2/255 = 0.8% of the control range. 
+   The `outputStep` is set to ±1 counts `hysteresis`  set to 1 count. Note that from the last reference paper, it was found that the controller was improved by decreasing the amplitude of the relay (output step-step) from 25% to 15% of the control range. Here, AutoTune uses only ±5 step = 10/255 = 4% of the control range. 
    
 4. ##### Setpoint
 
@@ -42,7 +42,7 @@ At this point, you're probably wondering how anything accurate can be discerned 
 
 6. ##### Stabilizing the Input
 
-   An AutoTune test begins by first stabilizing the Input to 1/3 (341). First, coarse control brings the input quickly to 1/3 by setting the output to 2/3 or 0. When the input just crosses the setpoint, then fine adjust begins by only changing the output by `outputStep + 1`  or `outputStep - 1`. Now, as the input just crosses the setpoint, the relay oscillation test begins.
+   An AutoTune test begins by first stabilizing the Input to 1/3 (341). First, coarse control brings the input quickly to 1/3 by setting the output to 2/3 or 0. When the input just crosses the setpoint, then fine adjust begins by only changing the output by `outputStep + 5`  or `outputStep - 5`. Now, as the input just crosses the setpoint, the relay oscillation test begins.
 
 7. ##### Peak Identification
 

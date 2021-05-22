@@ -16,9 +16,7 @@ The `AutoTune` command will take not much more than the time it takes to run a 1
 
 Turn on serial print output when using Serial Monitor to view AutoTune status and results. Turn off AutoTune print output when using Serial Plotter to prevent the plot labels from being overwritten.
 
-`int tuningRule = 2;`
-
-There are 9 possible tuning rules available. See the description at the top of the sketch.
+There are 10 possible tuning rules available. See sketch for details.
 
 `float POn = 1.0;`
 
