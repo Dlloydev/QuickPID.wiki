@@ -1,5 +1,18 @@
 ## Change Log
 
+#### Version 2.3.2
+
+- Removed fixed point calculations as the speed benefit was very minimal.
+- Prevent integral windup if output exceeds limits.
+- Added  the following new functions that return the P, I and D terms of the calculation.
+
+```c++
+    float GetPeTerm();           // proportional on error component of output 
+    float GetPmTerm();           // proportional on measurement component of output
+    float GetIterm();            // integral component of output
+    float GetDterm();            // derivative component of output
+```
+
 #### Version 2.3.1
 
 - Resolved `Kp` windup  as noted in issue #6. Algorithm reverts to upstream library, but with fixed point math option and newer controller direction method maintained.
