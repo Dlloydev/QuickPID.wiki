@@ -14,7 +14,7 @@ After doing some research on PID auto-tune methods, I've decided to develop a qu
 
 Refer to "Automating the tuning process" in *Relay Method Automates PID Loop Tuning"* and "*RELAY METHOD ON AUTO-TUNING AUTOMATION SOLUTIONS*".
 
-Measurement speed is quite fast as it's based on one oscillation only. Improved performance is obtained by using a low ±5 count  step and 1 count hysteresis values. This creates a control effort that's as minimal as possible.
+Measurement speed is quite fast as it's based on one oscillation only. Improved performance is obtained by using a low ±5 count  step and 1 count hysteresis values.
 
 #### Implementation
 
