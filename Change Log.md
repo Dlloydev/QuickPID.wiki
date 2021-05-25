@@ -2,6 +2,7 @@
 
 #### New feature Summary
 
+- [x] `TIMER` mode for calling PID compute by an external timer function or ISR
 - [x] `analogReadFast()` support for AVR (4x faster)
 - [x] `analogWrite()` support for ESP32 and ESP32-S2 
 - [x] Variable Proportional on Error Proportional on Measurement parameter `POn`
@@ -14,6 +15,11 @@
 - [x] AutoTune determines ultimate period `Tu`, dead time `td`, ultimate gain `Ku`, and tuning parameters `Kp, Ki, Kd`
 - [x] New REVERSE mode only changes sign of `error` and `dInput`
 - [x] Uses `float` instead of `double`
+
+#### Version 2.3.3
+
+- Added `TIMER` mode which is used when the PID compute is called by an external timer function or ISR. In this mode, the timer function and SetSampleTimeUs use the same time period value. The PID compute and timer will always remain in sync because the sample time variable and calculations remain constant.
+- Added AutoTune_`TIMER` mode example [AutoTune_Filter_TIMER_Mode.ino](https://github.com/Dlloydev/QuickPID/blob/master/examples/AutoTune_Filter_REVERSE/AutoTune_Filter_TIMER_Mode.ino) 
 
 #### Version 2.3.2
 
