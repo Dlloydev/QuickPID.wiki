@@ -1,20 +1,17 @@
 ## Change Log
 
-#### New feature Summary
+#### Version 2.4.0
 
-- [x] `TIMER` mode for calling PID compute by an external timer function or ISR
-- [x] `analogReadFast()` support for AVR (4x faster)
-- [x] `analogWrite()` support for ESP32 and ESP32-S2 
-- [x] Variable Proportional on Error Proportional on Measurement parameter `POn`
-- [x]  Integral windup prevention when output exceeds limits
-- [x] New PID query functions that return the P, I and D terms of the calculation
-- [x] New AutoTune class added as a dynamic object and includes 10 tuning methods
-- [x] AutoTune is compatible with reverse acting controllers
-- [x] AutoTune's fast, non-blocking tuning sequence completes in only 1.5 oscillations 
-- [x] AutoTune determines how easy the process is to control
-- [x] AutoTune determines ultimate period `Tu`, dead time `td`, ultimate gain `Ku`, and tuning parameters `Kp, Ki, Kd`
-- [x] New REVERSE mode only changes sign of `error` and `dInput`
-- [x] Uses `float` instead of `double`
+- Faster PID read-compute-write cycle (Arduino UNO): QuickPID = **51µs**, PID_v1 = **128µs**
+- Updated `compute()` function
+- New Variable Derivative on Error to Derivative on Measurement parameter `DOn`
+- Updated PID Query Functions: `GetPterm();`  `GetIterm();`  `GetDterm();`
+- Updated all examples and documentation
+
+#### Version 2.3.4
+
+- New `TIMER` mode examples and documentation updated
+- Added `sampleTimeUs` parameter to `autoTuneConfig()` to constrain the autoTune loop speed
 
 #### Version 2.3.3
 

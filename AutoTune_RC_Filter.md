@@ -12,22 +12,20 @@ The `AutoTune` command will take not much more than the time it takes to run a 1
 
 ### Settings
 
-`int autoTunePrint = 1; // on(1), off(0)`
+- `int autoTunePrint = 1; // on(1), off(0)`
+- Turn on serial print output when using Serial Monitor to view AutoTune status and results. Turn off AutoTune print output when using Serial Plotter to prevent the plot labels from being overwritten.
 
-Turn on serial print output when using Serial Monitor to view AutoTune status and results. Turn off AutoTune print output when using Serial Plotter to prevent the plot labels from being overwritten.
+- There are 10 possible tuning rules available. See sketch for details.
 
-There are 10 possible tuning rules available. See sketch for details.
-
-`float POn = 1.0;`
-
-This controls the mix of proportional on error to proportional on measurement used in calculations (0.0-1.0) The default 1.0 represents 100% P on E, 0% P on M.
+- `POn` controls the mix of Proportional on Error to Proportional on Measurement. Range is 0.0-1.0, default = 1.0 
+- `DOn` controls the mix of Derivative on Error to Derivative on Measurement. Range is 0.0-1.0, default = 0.0
 
 ### Simulating a Reverse Acting Controller
 
 To simulate a reverse acting controller, first the controller is initialized like this:
 
 ```c++
-QuickPID myQuickPID(&Input, &Output, &Setpoint, Kp, Ki, Kd, POn, QuickPID::REVERSE);
+QuickPID myQuickPID(&Input, &Output, &Setpoint, Kp, Ki, Kd, POn, DOn, QuickPID::REVERSE);
 ```
 
 Then, the Input value is base on a flipped reading, like this:
