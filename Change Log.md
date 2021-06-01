@@ -1,5 +1,17 @@
 ## Change Log
 
+#### Version 2.4.3
+
+- Update to include new library.json to see if its compatible with PlatformIO.
+
+#### Version 2.4.2
+
+- Update autoTune and documentation
+
+#### Version 2.4.1
+
+- Minor update to AutoTune, use more descriptive example file names, update documentation links.
+
 #### Version 2.4.0
 
 - Faster PID read-compute-write cycle (Arduino UNO): QuickPID = **51µs**, PID_v1 = **128µs**
