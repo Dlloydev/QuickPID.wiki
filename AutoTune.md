@@ -81,7 +81,7 @@ For the various tuning rules available, most resources only specify the formulas
 | 6    | AMIGO_PID           | (0.2 + 0.45 (Tu / td)) / Ku | ((0.4 td + 0.8 Tu) / (td + 0.1 Tu)) td | 0.5 td Tu / (0.3 td + Tu) | Kp / Ti       | Td Kp       |
 | 7    | PESSEN_INTEGRAL_PID | 0.700 Ku                    | Tu / 2.5                               | Tu / 6.67                 | 1.750 Ku / Tu | 0.105 Ku Tu |
 | 8    | SOME_OVERSHOOT_PID  | 0.333 Ku                    | Tu / 2                                 | Tu / 3                    | 0.667 Ku / Tu | 0.111 Ku Tu |
-| 9    | NO_OVERSHOOT_PID    | 0.333 Ku                    | Tu / 2                                 | Tu / 3                    | 0.400 Ku / Tu | 0.067 Ku Tu |
+| 9    | NO_OVERSHOOT_PID    | 0.333 Ku                    | Tu / 2                                 | Tu / 3                    | 0.100 Ku / Tu | 0.067 Ku Tu |
 
 #### Tuning Table
 
