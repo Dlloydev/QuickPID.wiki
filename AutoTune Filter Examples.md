@@ -34,7 +34,7 @@ Then, the Input value is base on a flipped reading, like this:
 Input = (InputMax - myQuickPID.analogReadFast(inputPin)); // simulate reverse acting controller 
 ```
 
-See the examples `AutoTune_Filter_DIRECT.ino` and `AutoTune_Filter_REVERSE.ino` for more details.
+See examples [AutoTune_Filter_DIRECT.ino](https://github.com/Dlloydev/QuickPID/blob/master/examples/AutoTune_Filter_DIRECT/AutoTune_Filter_DIRECT.ino) and [AutoTune_Filter_REVERSE.ino](https://github.com/Dlloydev/QuickPID/blob/master/examples/AutoTune_Filter_REVERSE/AutoTune_Filter_REVERSE.ino).
 
 ### Serial Plots
 
