@@ -1,5 +1,11 @@
 ## Change Log
 
+#### Version 2.4.4
+
+- Now using 2-stage integral anti-windup strategy
+- Better organized compute code
+- Some cleanup and documentation updates
+
 #### Version 2.4.3
 
 - Update to include new library.json to see if its compatible with PlatformIO.
