@@ -1,5 +1,10 @@
 ## Change Log
 
+#### Version 2.4.5
+
+- autoTune parameters `outputStep`, `hysteresis`, `Setpoint` and `Output` are now float
+- minimum `outputStep` is now 0 (previously 5).
+
 #### Version 2.4.4
 
 - Now using 2-stage integral anti-windup strategy

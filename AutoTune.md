@@ -14,51 +14,55 @@ After doing some research on PID auto-tune methods, I've decided to develop a qu
 
 Refer to "Automating the tuning process" in *Relay Method Automates PID Loop Tuning"* and "*RELAY METHOD ON AUTO-TUNING AUTOMATION SOLUTIONS*".
 
-Measurement speed is quite fast as it's based on one oscillation only. Improved performance is obtained by using a low ±5 count  step and 1 count hysteresis values.
+Measurement speed is quite fast as it's based on one oscillation only. Improved performance is obtained by using low step and hysteresis values.
 
 #### Implementation
 
-At this point, you're probably wondering how anything accurate can be discerned from such low settings.  Especially, when looking at a scope trace, most all that can be seen is noise. Well, it's a combination of the following settings and details that make this possible:
+When looking at a scope trace, it may seem that there's only noise, but a combination of the following settings and details can allow a successful relay test:
 
-1. #####  While Loops with Timeout
+1. #####  Stabilizing the Input at the Setpoint
 
-   To ensure that complete attention is paid to the AutoTune process, a while loop with timeout is used in the functions to stabilize the reading at the setpoint and to minimally stepUp and stepDown the output. 
+   This procedure begins as follows:
+
+   - If direction is `DIRECT`, the output is set to 0,  If direction is `REVERSE`, the output is set to `outputStep * 2`
+   - case `COARSE`: non-blocking wait for 2 seconds
+   - when input crosses (Setpoint - hysteresis), go to case `FINE`
+   - case `FINE`:  Depending on direction, increase or decrease the output by `outputStep` value and go to case `TEST`
+   -  case `TEST`: when input crosses the setpoint, apply `outputStep` in the opposite direction and go to case `T0` to begin the relay test.       
 
 2. ##### Measurement of the Input
 
-   If available, the `analogReadFast()` function is used to take the input readings quickly (26µs/reading). This is smoothed by a rolling average (16 value) software filter.
+   If available, the `analogReadFast()` function is used to take the input readings quickly (26µs/reading). This is smoothed by a rolling average (16 value) software filter in the test sketch.
 
 3. ##### Relay Control Settings
 
-   The `outputStep` is set to ±1 counts `hysteresis`  set to 1 count. Note that from the last reference paper, it was found that the controller was improved by decreasing the amplitude of the relay (output step-step) from 25% to 15% of the control range. Here, AutoTune uses only ±5 step = 10/255 = 4% of the control range. 
-   
+   The `outputStep` and `hysteresis` parameters are set to low values. Note that from the last reference paper, it was found that the controller was improved by decreasing the amplitude of the relay (output step-step) from 25% to 15% of the control range. 
+
 4. ##### Setpoint
 
-   The `Setpoint` level (341) is set to exactly 1/3 of the ADC maximum limit. This value (and 2/3) are unique to both 8-bit and 10-bit values as the 8-bit PWM can control to exact integer values when read by the ADC. That is, 1/3 output (85 PWM) will result in exactly 1/3 Input (341 ADC) without error. This eliminates the need to adjust for the output bias and results in the most symmetric oscillations possible around the setpoint.
+   If working with integer values where the input range is (0-1023) and the output range is (0-255), its possible to reduce output bias and get the most symmetric oscillations possible around the setpoint if the following settings are used:
 
-5. ##### Hysteresis and Noise
+   The `Setpoint` level (341) is set to exactly 1/3 of the ADC maximum limit. This value (and 2/3) are unique to both 8-bit and 10-bit values as the 8-bit PWM can control to exact integer values when read by the ADC. That is, 1/3 output (85 PWM) will result in exactly 1/3 Input (341 ADC) without error.
 
-   With `hysteresis` set to ±1 count, this results in comparison levels of 342 during step up and 340 during step down (0.2% of the input range). Measured noise on the ADC input is reduced by the rolling average filter. Note that most of the noise seen by an external device isn't seen by the ADC because it's mostly created by the MCU and is synchronous to its clock.
+5. ##### Noise
 
-6. ##### Stabilizing the Input
+   Measured noise on the ADC input can be reduced by using a rolling average filter. Note that most of the noise seen by an external device isn't seen by the ADC because it's mostly created by the MCU and is synchronous to its clock.
 
-   An AutoTune test begins by first stabilizing the Input to 1/3 (341). First, coarse control brings the input quickly to 1/3 by setting the output to 2/3 or 0. When the input just crosses the setpoint, then fine adjust begins by only changing the output by `outputStep + 5`  or `outputStep - 5`. Now, as the input just crosses the setpoint, the relay oscillation test begins.
-
-7. ##### Peak Identification
+6. ##### Peak Identification
 
    For peak identification of the `peakHigh` and `peakLow` values, the input is monitored continuously during the stepUp and stepDown functions. Since the peak values are based on a 16 sample average, floats are used to preserve accuracy. The peaks are the min/max values over 1-cycle or oscillation.
 
-8. ##### Ultimate Period
+7. ##### Ultimate Period
 
-   To accurately determine the ultimate period `Tu`, microsecond timing is used. As the input just passes 342 during the first stepUp command, the microsecond time reading is stored in the `t2` variable. At this point, a stepDown command is run. For the second stepUp command, the `t3` variable is updated. Now the ultimate period `Tu` is calculated using:
+   To accurately determine the ultimate period `Tu`, microsecond timing is used. As the input just passes the setpoint + hysteresis during the first stepUp command, the microsecond time reading is stored in the `t2` variable. At this point, a stepDown command is run. For the second stepUp command, the `t3` variable is updated. Now the ultimate period `Tu` is calculated using:
 
    ```c++
    Tu = (float)(t3 - t2) / 1000000.0;
    ```
 
-9. ##### Ultimate Gain
+8. ##### Ultimate Gain
 
-   To accurately determine the ultimate gain `Ku`, four different microsecond timing values are recorded. `t0` is the start time, `t1` is to determine dead time `td`, `t2` is at or near the first peak high value and `t3` is at or near the second peak high value which is the end of one oscillation. Also, the hysteresis (at 342 and 340) is accounted for in the following ultimate gain calculation:
+   To accurately determine the ultimate gain `Ku`, four different microsecond timing values are recorded. `t0` is the start time, `t1` is to determine dead time `td`, `t2` is at or near the first peak high value and `t3` is at or near the second peak high value which is the end of one oscillation. Also, the hysteresis is accounted for in the following ultimate gain calculation:
 
    ```c++
    Ku = (float)(4 * outputStep * 2) / (float)(3.14159 * sqrt (sq (peakHigh - peakLow) - sq (hysteresis)));
