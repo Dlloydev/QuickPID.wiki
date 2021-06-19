@@ -1,5 +1,9 @@
 ## Change Log
 
+#### Version 2.4.6
+
+- Small tweak to autoTune and update dOn default
+
 #### Version 2.4.5
 
 - autoTune parameters `outputStep`, `hysteresis`, `Setpoint` and `Output` are now float
