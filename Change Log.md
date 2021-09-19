@@ -1,5 +1,11 @@
 ## Change Log
 
+#### Version 2.4.7
+
+- Changed `outputSum`, `outMin`, `outMax ` and `error` variables from int to float (issue #27)
+- Update condition (line 64) in `PID_RelayOutput` example (issue #25)
+- Update `analogWrite.cpp` and `analogWrite.h` to version 2.0.9
+
 #### Version 2.4.6
 
 - Small tweak to autoTune and update dOn default
