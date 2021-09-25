@@ -1,5 +1,9 @@
 ## Change Log
 
+#### Version 2.4.8
+
+- Fixed sign of derivative terms (issue #29)
+
 #### Version 2.4.7
 
 - Changed `outputSum`, `outMin`, `outMax ` and `error` variables from int to float (issue #27)
