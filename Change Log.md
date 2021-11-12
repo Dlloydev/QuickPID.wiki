@@ -1,5 +1,9 @@
 ## Change Log
 
+#### Version 2.4.9
+
+- `SetOutputLimits` now uses float type parameters to allow fine control of output limits if needed 
+
 #### Version 2.4.8
 
 - Fixed sign of derivative terms (issue #29)
