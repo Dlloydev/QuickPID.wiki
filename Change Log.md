@@ -1,5 +1,10 @@
 ## Change Log
 
+#### Version 2.4.10
+
+- Fixes derivative on error calculation (issue#32)
+- Updated documentation and examples
+
 #### Version 2.4.9
 
 - `SetOutputLimits` now uses float type parameters to allow fine control of output limits if needed 
