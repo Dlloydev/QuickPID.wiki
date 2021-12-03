@@ -1,5 +1,7 @@
 ## QuickPID with AutoTune
 
+
+
 ```
    TUNING RULE             RECOMMENED FOR
    0 ZIEGLER_NICHOLS_PI    Good noise and disturbance rejection
@@ -13,10 +15,6 @@
    8 SOME_OVERSHOOT_PID    ZN_PID with lower proportional and integral gain
    9 NO_OVERSHOOT_PID      ZN_PID with much lower P,I,D gain settings
 ```
-
-
-
-![image](https://user-images.githubusercontent.com/63488701/118385261-9a87fa00-b5db-11eb-86d8-5eb52d45c1ab.png)
 
 
 

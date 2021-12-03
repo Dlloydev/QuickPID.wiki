@@ -1,5 +1,9 @@
 ## Change Log
 
+#### Version 2.5.0
+
+- Added Conditional Anti-Windup feature (issue#34) and updated documentation
+
 #### Version 2.4.10
 
 - Fixes derivative on error calculation (issue#32)
